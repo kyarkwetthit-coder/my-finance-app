@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="my" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070d19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ကိုယ်ပိုင်ငွေကြေး" />
+  <title>ကိုယ်ပိုင်ငွေကြေး — Bold Fintech</title>
+  <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    /* Theme Design Tokens */
+    :root, [data-theme="dark"] {
+      --bg: #070d19;
+      --bg-gradient: radial-gradient(circle at 85% 5%, rgba(16, 185, 129, 0.14), transparent 40%), radial-gradient(circle at 10% 20%, rgba(30, 64, 175, 0.16), transparent 45%), #070d19;
+      --surface: #0f1a2e;
+      --surface-2: #16243d;
+      --surface-hover: #1c2e4d;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.45);
+      --accent-soft: rgba(16, 185, 129, 0.15);
+      --accent-text: #34d399;
+      --income: #34d399;
+      --expense: #fb7185;
+      --warning: #fbbf24;
+      --nav-bg: rgba(11, 20, 38, 0.92);
+      --shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.55);
+      --ring-track: rgba(148, 163, 184, 0.18);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-gradient: radial-gradient(circle at 90% 0%, rgba(16, 185, 129, 0.1), transparent 40%), #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-hover: #eef2f6;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #059669;
+      --accent-glow: rgba(5, 150, 105, 0.35);
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --accent-text: #047857;
+      --income: #059669;
+      --expense: #e11d48;
+      --warning: #d97706;
+      --nav-bg: rgba(255, 255, 255, 0.94);
+      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
+      --ring-track: #e2e8f0;
+    }
+
+    [data-theme="reading"] {
+      --bg: #ede2c8;
+      --bg-gradient: #ede2c8;
+      --surface: #f5eedb;
+      --surface-2: #e7dac0;
+      --surface-hover: #dfd0b2;
+      --border: #d2c1a0;
+      --text: #3d2e1e;
+      --text-muted: #705c45;
+      --accent: #b45309;
+      --accent-glow: rgba(180, 83, 9, 0.32);
+      --accent-soft: rgba(180, 83, 9, 0.14);
+      --accent-text: #92400e;
+      --income: #2f6f4e;
+      --expense: #b33a3a;
+      --warning: #b45309;
+      --nav-bg: rgba(245, 238, 219, 0.95);
+      --shadow: 0 8px 20px -8px rgba(61, 46, 30, 0.12);
+      --ring-track: #d9cab0;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans Myanmar', 'Pyidaungsu', 'Padauk', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s ease, color 0.25s ease;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      position: relative;
+      padding-bottom: 98px;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.35);
+      overflow-x: hidden;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    }
+    .card:active {
+      transform: scale(0.975);
+    }
+
+    .surface-2 {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    /* Micro-interaction: Ripple Wave */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 9999px;
+      transform: translate(-50%, -50%) scale(0);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, var(--accent-soft) 65%, transparent 100%);
+      pointer-events: none;
+      animation: rippleExpand 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 2;
+    }
+    @keyframes rippleExpand {
+      0% { transform: translate(-50%, -50%) scale(0); opacity: 0.9; }
+      100% { transform: translate(-50%, -50%) scale(3.2); opacity: 0; }
+    }
+
+    /* Micro-interaction: Glow Flash on active icons */
+    @keyframes iconGlowFlash {
+      0% { box-shadow: 0 0 0 0 var(--accent-glow); filter: brightness(1.35); }
+      60% { box-shadow: 0 0 18px 3px var(--accent-glow); filter: brightness(1.15); }
+      100% { box-shadow: 0 0 0 0 transparent; filter: brightness(1); }
+    }
+    .glow-flash {
+      animation: iconGlowFlash 0.45s ease-out;
+    }
+
+    /* Micro-interaction: Icon Morph / Bounce */
+    @keyframes iconBouncePop {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.28) rotate(-12deg); }
+      70% { transform: scale(0.92) rotate(8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .icon-bounce {
+      animation: iconBouncePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Micro-interaction: Highlight Pill on labels & filters */
+    .label-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 9999px;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+    }
+    .label-pill:active {
+      background-color: var(--accent-soft);
+      color: var(--accent-text);
+      transform: scale(0.95);
+    }
+
+    /* Micro-interaction: Copy Toast + Shimmer on balance numbers */
+    .copyable-num {
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      border-radius: 12px;
+      padding: 2px 6px;
+      margin: -2px -6px;
+      transition: background-color 0.2s ease, transform 0.15s ease;
+    }
+    .copyable-num:active {
+      transform: scale(0.97);
+      background-color: var(--accent-soft);
+    }
+    .copyable-num.shimmering::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.45) 50%, transparent 80%);
+      animation: textShimmer 0.6s ease-out forwards;
+      pointer-events: none;
+    }
+    @keyframes textShimmer {
+      0% { transform: translateX(-75%); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateX(75%); opacity: 0; }
+    }
+
+    /* Micro-interaction: Expand/Collapse Chevron */
+    .chevron-spin {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .chevron-spin.rotated {
+      transform: rotate(180deg);
+    }
+
+    /* Micro-interaction: Press Squish & Active Underline Slide */
+    .press-squish {
+      transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .press-squish:active {
+      transform: scale(0.93);
+    }
+
+    .nav-btn::after {
+      content: '';
+      width: 18px;
+      height: 3px;
+      border-radius: 9999px;
+      background-color: var(--accent);
+      transform: scaleX(0);
+      opacity: 0;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    .nav-btn.active::after {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+
+    /* Reduced motion / Effects-off support */
+    [data-effects="off"] .ripple-wave,
+    [data-effects="off"] .copyable-num.shimmering::after {
+      display: none !important;
+    }
+    [data-effects="off"] .glow-flash,
+    [data-effects="off"] .icon-bounce,
+    [data-effects="off"] .card:active,
+    [data-effects="off"] .qa-btn:active,
+    [data-effects="off"] .nav-btn:active,
+    [data-effects="off"] .fab-btn:active,
+    [data-effects="off"] .press-squish:active {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    .text-muted { color: var(--text-muted); }
+    .text-accent { color: var(--accent-text); }
+    .bg-accent { background-color: var(--accent); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .border-theme { border-color: var(--border); }
+
+    /* Quick Action Buttons */
+    .qa-btn {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      transition: transform 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .qa-btn:hover { background-color: var(--surface-hover); }
+    .qa-btn:active { transform: scale(0.94); }
+
+    /* Horizontal Wallet Pills */
+    .wallet-pill {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 8px 14px;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .wallet-pill.active {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-btn {
+      color: var(--text-muted);
+      transition: color 0.2s ease, transform 0.15s ease;
+    }
+    .nav-btn.active {
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+    .nav-btn:active { transform: scale(0.92); }
+
+    .fab-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, #059669 100%);
+      color: #022c22;
+      box-shadow: 0 0 24px var(--accent-glow), 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+    [data-theme="reading"] .fab-btn {
+      background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+      color: #fff;
+    }
+    [data-theme="light"] .fab-btn {
+      color: #fff;
+    }
+    .fab-btn:active { transform: scale(0.9); }
+
+    /* Form Controls */
+    input, select {
+      background-color: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      outline: none;
+    }
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Circular Progress Ring */
+    .ring-circle {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Modal Backdrop & Animation */
+    .modal-backdrop {
+      background: rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .slide-up { animation: slideUp 0.22s ease-out; }
+
+    /* PIN Dots */
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 9999px;
+      border: 2px solid var(--border);
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+      transform: scale(1.12);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.3s ease; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      z-index: 120;
+      transition: transform 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification -->
+  <div id="toast"></div>
+
+  <!-- PIN Lock Overlay -->
+  <div id="pin-overlay" class="fixed inset-0 z-50 hidden flex-col items-center justify-center p-6" style="background: var(--bg-gradient);">
+    <div class="w-full max-w-xs text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-accent-soft text-accent flex items-center justify-center">
+        <i data-lucide="shield-check" class="w-8 h-8"></i>
+      </div>
+      <h2 id="pin-title" class="text-xl font-bold mb-1">PIN နံပါတ် ရိုက်ထည့်ပါ</h2>
+      <p id="pin-subtitle" class="text-sm text-muted mb-7">လုံခြုံရေးအတွက် ဂဏန်း ၄ လုံး ရိုက်ပါ</p>
+
+      <div id="pin-dots" class="flex justify-center gap-4 mb-8">
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+        <div class="pin-dot"></div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-3.5 max-w-[260px] mx-auto">
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="1">1</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="2">2</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="3">3</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="4">4</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="5">5</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="6">6</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="7">7</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="8">8</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="9">9</button>
+        <button id="pin-cancel-btn" class="ripple-host press-squish h-14 text-sm font-medium text-muted invisible rounded-2xl">ပယ်ဖျက်</button>
+        <button class="pin-key ripple-host press-squish card h-14 text-xl font-bold" data-val="0">0</button>
+        <button id="pin-backspace" class="ripple-host press-squish card h-14 flex items-center justify-center">
+          <i data-lucide="delete" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="px-4 pt-4 pb-2 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-accent-soft text-accent border border-theme flex items-center justify-center font-bold text-sm">
+          MF
+        </div>
+        <div>
+          <h1 id="header-greeting" class="text-sm font-bold leading-tight">မင်္ဂလာပါ၊ ကိုယ့်ဘဏ္ဍာရေး</h1>
+          <p id="header-month-label" class="text-[11px] text-muted mt-0.5"></p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="quick-theme-btn" title="Theme ပြောင်းရန်" class="ripple-host w-9 h-9 rounded-full surface-2 flex items-center justify-center active:scale-95">
+          <i id="quick-theme-icon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="lock-now-btn" title="Lock ချရန်" class="ripple-host hidden w-9 h-9 rounded-full surface-2 flex items-center justify-center active:scale-95">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="px-4 pt-2">
+      <!-- ==================== 1. HOME TAB ==================== -->
+      <section id="tab-home" class="tab-view space-y-4">
+        <!-- Hero Total Balance -->
+        <div class="pt-2 pb-1">
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-xs text-muted font-medium">စုစုပေါင်း လက်ကျန်ငွေ (Total Balance)</span>
+            <button id="toggle-hide-bal" class="ripple-host text-muted hover:text-accent p-1 rounded-full">
+              <i id="hide-bal-icon" data-lucide="eye" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <h2 id="total-balance" title="နှိပ်ပြီး ကူးယူရန်" class="copyable-num text-4xl font-extrabold tracking-tight">0</h2>
+            <span class="text-sm font-semibold text-muted">Ks</span>
+          </div>
+          <button id="hero-surplus-pill" type="button" class="ripple-host inline-flex items-center gap-1.5 mt-2.5 px-3 py-1 rounded-full bg-accent-soft text-accent text-xs font-semibold active:scale-95">
+            <i data-lucide="trending-up" class="w-3.5 h-3.5"></i>
+            <span id="hero-surplus-text">ဒီလ ပိုလျှံငွေ 0 Ks</span>
+          </button>
+        </div>
+
+        <!-- Horizontal Scrollable Wallet Balance Pills -->
+        <div id="wallet-pills" class="flex gap-2 overflow-x-auto no-scrollbar py-1">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- 4 Prominent Quick Action Buttons -->
+        <div class="grid grid-cols-4 gap-2.5">
+          <button onclick="openTxModal()" class="ripple-host qa-btn py-3 px-1 flex flex-col items-center gap-1.5">
+            <div class="w-10 h-10 rounded-full bg-accent text-slate-950 flex items-center justify-center shadow-sm" style="color: #fff;">
+              <i data-lucide="plus" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-semibold leading-tight text-center">စာရင်းသွင်း</span>
+          </button>
+
+          <button onclick="openTransferModal()" class="ripple-host qa-btn py-3 px-1 flex flex-col items-center gap-1.5">
+            <div class="w-10 h-10 rounded-full surface-2 text-accent flex items-center justify-center">
+              <i data-lucide="arrow-left-right" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-semibold leading-tight text-center">ငွေလွှဲ</span>
+          </button>
+
+          <button onclick="switchTab('budget')" class="ripple-host qa-btn py-3 px-1 flex flex-col items-center gap-1.5">
+            <div class="w-10 h-10 rounded-full surface-2 text-accent flex items-center justify-center">
+              <i data-lucide="target" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-semibold leading-tight text-center">ဘတ်ဂျက်</span>
+          </button>
+
+          <button onclick="switchTab('analytics')" class="ripple-host qa-btn py-3 px-1 flex flex-col items-center gap-1.5">
+            <div class="w-10 h-10 rounded-full surface-2 text-accent flex items-center justify-center">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-semibold leading-tight text-center">ခွဲခြမ်းစိတ်ဖြာ</span>
+          </button>
+        </div>
+
+        <!-- Monthly Budget Card with Circular SVG Ring -->
+        <div class="ripple-host card p-4 flex items-center gap-4 cursor-pointer" onclick="switchTab('budget')">
+          <div class="relative w-16 h-16 shrink-0">
+            <svg class="w-16 h-16" viewBox="0 0 72 72">
+              <circle cx="36" cy="36" r="30" fill="none" stroke="var(--ring-track)" stroke-width="7"></circle>
+              <circle id="home-budget-ring" class="ring-circle" cx="36" cy="36" r="30" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle>
+            </svg>
+            <span id="home-budget-pct" class="absolute inset-0 flex items-center justify-center text-xs font-extrabold">0%</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs text-muted font-medium">လစဉ် အသုံးစရိတ် (Monthly Budget)</span>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+            </div>
+            <p class="text-base font-bold truncate">
+              <span id="home-budget-spent">0</span>
+              <span class="text-xs font-medium text-muted">/ <span id="home-budget-limit">0</span> Ks</span>
+            </p>
+            <p id="home-budget-remaining" class="text-[11px] font-semibold mt-0.5 text-accent">0 Ks ကျန်သေးသည်</p>
+          </div>
+        </div>
+
+        <!-- Savings Goal Card -->
+        <div class="card p-4 cursor-pointer active:scale-[0.99]" onclick="openGoalModal()">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-lg bg-accent-soft text-accent flex items-center justify-center">
+                <i data-lucide="piggy-bank" class="w-4 h-4"></i>
+              </div>
+              <span id="goal-title-display" class="text-xs font-bold">စုငွေပန်းတိုင်</span>
+            </div>
+            <span id="goal-pct-display" class="text-xs font-extrabold text-accent">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full surface-2 overflow-hidden mb-2">
+            <div id="goal-progress-bar" class="h-full rounded-full transition-all duration-500" style="width: 0%; background-color: var(--accent);"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-muted">
+            <span id="goal-saved-display">0 Ks စုပြီး</span>
+            <span id="goal-target-display">ပန်းတိုင်: 0 Ks</span>
+          </div>
+        </div>
+
+        <!-- Recent Transactions -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5 px-0.5">
+            <button id="tx-group-toggle" type="button" class="label-pill text-sm font-bold">
+              <span>လတ်တလော စာရင်းများ</span>
+              <i id="tx-group-chevron" data-lucide="chevron-down" class="w-4 h-4 text-muted chevron-spin"></i>
+            </button>
+            <span id="tx-filter-badge" class="text-[11px] font-semibold text-accent"></span>
+          </div>
+          <div id="tx-list" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 2. ANALYTICS TAB ==================== -->
+      <section id="tab-analytics" class="tab-view hidden space-y-4">
+        <div class="card p-3 flex items-center justify-between">
+          <button id="prev-month-btn" class="w-9 h-9 rounded-xl surface-2 flex items-center justify-center active:scale-95">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+          <div class="text-center">
+            <p class="text-[10px] text-muted font-medium">ရွေးချယ်ထားသော လ</p>
+            <h3 id="analytics-month-label" class="text-sm font-bold"></h3>
+          </div>
+          <button id="next-month-btn" class="w-9 h-9 rounded-xl surface-2 flex items-center justify-center active:scale-95">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="card p-4">
+            <p class="text-xs text-muted mb-1">ဝင်ငွေ (Income)</p>
+            <p id="an-income" class="text-base font-extrabold" style="color: var(--income);">0 Ks</p>
+          </div>
+          <div class="card p-4">
+            <p class="text-xs text-muted mb-1">ထွက်ငွေ (Expense)</p>
+            <p id="an-expense" class="text-base font-extrabold" style="color: var(--expense);">0 Ks</p>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <h3 class="text-sm font-bold mb-4 text-center">အသုံးစရိတ် ခွဲခြမ်းစိတ်ဖြာမှု</h3>
+          <div class="relative w-56 h-56 mx-auto">
+            <canvas id="expenseChart"></canvas>
+            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+              <span class="text-[11px] text-muted">စုစုပေါင်း ထွက်ငွေ</span>
+              <span id="chart-center-total" class="text-base font-extrabold mt-0.5">0 Ks</span>
+            </div>
+          </div>
+          <div id="analytics-empty" class="hidden text-center py-6 text-sm text-muted">
+            ဒီလအတွက် အသုံးစရိတ် မှတ်တမ်း မရှိသေးပါ။
+          </div>
+        </div>
+
+        <div class="card p-4">
+          <h3 class="text-sm font-bold mb-3">အမျိုးအစားအလိုက် အသေးစိတ်</h3>
+          <div id="analytics-breakdown" class="space-y-3.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================== 3. BUDGET TAB ==================== -->
+      <section id="tab-budget" class="tab-view hidden space-y-4">
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <p class="text-xs text-muted">ဒီလ ပိုလျှံငွေ / လိုငွေ</p>
+              <h2 id="budget-surplus" class="text-2xl font-extrabold mt-0.5">0 Ks</h2>
+            </div>
+            <div class="text-right">
+              <p class="text-[11px] text-muted">စုငွေ ရာခိုင်နှုန်း</p>
+              <span id="budget-savings-rate" class="inline-block mt-1 px-3 py-1 rounded-full text-xs font-extrabold bg-accent-soft text-accent">0%</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-3 border-t border-theme text-xs">
+            <div class="flex justify-between">
+              <span class="text-muted">စုစုပေါင်း ဘတ်ဂျက်:</span>
+              <span id="budget-total-limit" class="font-bold">0 Ks</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted">သုံးပြီးငွေ:</span>
+              <span id="budget-total-spent" class="font-bold">0 Ks</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-0.5">
+          <h3 class="text-sm font-bold">အမျိုးအစားအလိုက် လစဉ်ဘတ်ဂျက်</h3>
+          <span class="text-[11px] text-muted">နှိပ်ပြီး ပြင်နိုင်ပါသည်</span>
+        </div>
+        <div id="budget-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== 4. SETTINGS TAB ==================== -->
+      <section id="tab-settings" class="tab-view hidden space-y-4">
+        <!-- Theme Moods -->
+        <div class="card p-4">
+          <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
+            <i data-lucide="palette" class="w-4 h-4 text-accent"></i>
+            အသွင်အပြင် (Theme Mood)
+          </h3>
+          <div class="grid grid-cols-3 gap-2.5">
+            <button class="ripple-host theme-opt card p-3 text-center flex flex-col items-center gap-1.5" data-set-theme="dark">
+              <div class="w-8 h-8 rounded-full bg-slate-900 border border-emerald-500/50 flex items-center justify-center text-emerald-400">
+                <i data-lucide="moon" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[11px] font-semibold">Dark Navy</span>
+            </button>
+            <button class="ripple-host theme-opt card p-3 text-center flex flex-col items-center gap-1.5" data-set-theme="light">
+              <div class="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-800">
+                <i data-lucide="sun" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[11px] font-semibold">Light Mood</span>
+            </button>
+            <button class="ripple-host theme-opt card p-3 text-center flex flex-col items-center gap-1.5" data-set-theme="reading">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center" style="background:#f5eedb; border:1px solid #d2c1a0; color:#3d2e1e;">
+                <i data-lucide="book-open" class="w-4 h-4"></i>
+              </div>
+              <span class="text-[11px] font-semibold">Reading</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tap Effects & Haptics -->
+        <div class="card p-4">
+          <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-accent"></i>
+            ထိတွေ့မှု Effect များ (Micro-interactions)
+          </h3>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold">Ripple, Glow & Count-up</p>
+              <p id="effects-status-text" class="text-xs text-muted">ဖွင့်ထားပါသည် (Android Haptic ပါဝင်)</p>
+            </div>
+            <button id="toggle-effects-btn" type="button" class="ripple-host px-4 py-2 rounded-xl text-xs font-bold bg-accent text-white active:scale-95">
+              ဖွင့်ထားသည်
+            </button>
+          </div>
+        </div>
+
+        <!-- PIN Lock -->
+        <div class="card p-4">
+          <h3 class="text-sm font-bold mb-3 flex items-center gap-2">
+            <i data-lucide="shield" class="w-4 h-4 text-accent"></i>
+            လုံခြုံရေး (4-Digit PIN Lock)
+          </h3>
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-sm font-semibold">PIN Lock</p>
+              <p id="pin-status-text" class="text-xs text-muted">လက်ရှိ ပိတ်ထားပါသည်</p>
+            </div>
+            <button id="toggle-pin-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-accent text-white active:scale-95">
+              ဖွင့်မည်
+            </button>
+          </div>
+        </div>
+
+        <!-- Backup & Restore -->
+        <div class="card p-4 space-y-2.5">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <i data-lucide="database" class="w-4 h-4 text-accent"></i>
+            Offline ဒေတာ သိမ်းဆည်းမှု
+          </h3>
+          <p class="text-xs text-muted mb-1">Firebase/Supabase မပါဘဲ ဖုန်းထဲက LocalStorage မှာပဲ သီးသန့်သိမ်းဆည်းထားပါသည်။</p>
+
+          <button id="install-guide-btn" class="w-full p-3 rounded-xl surface-2 flex items-center justify-between text-sm font-medium active:scale-[0.98]">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+              ဖုန်း Home Screen မှာ App အဖြစ် ထည့်မည်
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+          </button>
+          
+          <button id="export-csv-btn" class="w-full p-3 rounded-xl surface-2 flex items-center justify-between text-sm font-medium active:scale-[0.98]">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+              CSV ဖိုင်အဖြစ် ထုတ်ယူမည်
+            </span>
+            <i data-lucide="download" class="w-4 h-4 text-muted"></i>
+          </button>
+
+          <button id="export-json-btn" class="w-full p-3 rounded-xl surface-2 flex items-center justify-between text-sm font-medium active:scale-[0.98]">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="archive" class="w-4 h-4 text-sky-400"></i>
+              Backup (JSON) သိမ်းမည်
+            </span>
+            <i data-lucide="download" class="w-4 h-4 text-muted"></i>
+          </button>
+
+          <label class="w-full p-3 rounded-xl surface-2 flex items-center justify-between text-sm font-medium cursor-pointer active:scale-[0.98]">
+            <span class="flex items-center gap-2.5">
+              <i data-lucide="upload" class="w-4 h-4 text-amber-400"></i>
+              Backup (JSON) ပြန်သွင်းမည်
+            </span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-muted"></i>
+            <input id="import-json-input" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Reset -->
+        <div class="card p-4">
+          <button id="clear-data-btn" class="w-full py-3 rounded-xl text-sm font-bold text-white bg-rose-600 active:scale-[0.98] flex items-center justify-center gap-2">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+            ဒေတာအားလုံး ဖျက်ပစ်မည် (Reset)
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Bottom Navigation Bar -->
+  <nav class="bottom-nav px-2 pt-2 pb-2.5 flex items-center justify-around">
+    <button class="ripple-host nav-btn active flex flex-col items-center gap-0.5 w-16 py-1 rounded-2xl" data-tab="home">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span class="text-[10px]">ပင်မ</span>
+    </button>
+    <button class="ripple-host nav-btn flex flex-col items-center gap-0.5 w-16 py-1 rounded-2xl" data-tab="analytics">
+      <i data-lucide="pie-chart" class="w-5 h-5"></i>
+      <span class="text-[10px]">စာရင်း</span>
+    </button>
+
+    <button id="fab-add-btn" class="ripple-host fab-btn w-14 h-14 rounded-full -mt-7 flex items-center justify-center border-4" style="border-color: var(--bg);">
+      <i data-lucide="plus" class="w-7 h-7"></i>
+    </button>
+
+    <button class="ripple-host nav-btn flex flex-col items-center gap-0.5 w-16 py-1 rounded-2xl" data-tab="budget">
+      <i data-lucide="target" class="w-5 h-5"></i>
+      <span class="text-[10px]">ဘတ်ဂျက်</span>
+    </button>
+    <button class="ripple-host nav-btn flex flex-col items-center gap-0.5 w-16 py-1 rounded-2xl" data-tab="settings">
+      <i data-lucide="settings" class="w-5 h-5"></i>
+      <span class="text-[10px]">ဆက်တင်</span>
+    </button>
+  </nav>
+
+  <!-- Quick Add / Edit Transaction Modal -->
+  <div id="tx-modal" class="fixed inset-0 z-50 hidden items-end justify-center modal-backdrop">
+    <div class="card w-full max-w-[480px] rounded-b-none rounded-t-3xl p-5 slide-up max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="tx-modal-title" class="text-base font-bold">စာရင်းအသစ် ထည့်မည်</h3>
+        <button id="close-tx-modal" class="w-8 h-8 rounded-full surface-2 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form id="tx-form" class="space-y-3.5">
+        <input type="hidden" id="tx-id" />
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl surface-2">
+          <button type="button" id="type-expense-btn" class="py-2 rounded-lg text-sm font-bold transition-all bg-rose-500 text-white">
+            ထွက်ငွေ
+          </button>
+          <button type="button" id="type-income-btn" class="py-2 rounded-lg text-sm font-bold transition-all text-muted">
+            ဝင်ငွေ
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs text-muted mb-1">ပမာဏ (Ks)</label>
+          <input id="tx-amount" type="number" inputmode="numeric" placeholder="ဥပမာ - 15000" required min="1" class="w-full px-3.5 py-3 text-xl font-extrabold" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-muted mb-1">အမျိုးအစား</label>
+            <select id="tx-category" class="w-full px-3 py-2.5 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs text-muted mb-1">ပိုက်ဆံအိတ်</label>
+            <select id="tx-wallet" class="w-full px-3 py-2.5 text-sm">
+              <option value="Cash">ငွေသား (Cash)</option>
+              <option value="KBZPay">KBZPay</option>
+              <option value="WavePay">WavePay</option>
+              <option value="CB Pay">CB Pay</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-muted mb-1">ရက်စွဲ</label>
+          <input id="tx-date" type="date" required class="w-full px-3 py-2.5 text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs text-muted mb-1">မှတ်ချက်</label>
+          <input id="tx-note" type="text" placeholder="ဥပမာ - နေ့လည်စာ / Grab Food" class="w-full px-3 py-2.5 text-sm" />
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="button" id="tx-delete-btn" class="hidden px-4 py-3 rounded-xl bg-rose-500/15 text-rose-400 font-bold text-sm active:scale-95">
+            ဖျက်မည်
+          </button>
+          <button type="submit" class="flex-1 py-3 rounded-xl bg-accent text-white font-bold text-sm active:scale-95">
+            သိမ်းဆည်းမည်
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Transfer Between Wallets Modal -->
+  <div id="transfer-modal" class="fixed inset-0 z-50 hidden items-end justify-center modal-backdrop">
+    <div class="card w-full max-w-[480px] rounded-b-none rounded-t-3xl p-5 slide-up">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-base font-bold">ပိုက်ဆံအိတ်ချင်း ငွေလွှဲမည်</h3>
+        <button id="close-transfer-modal" class="w-8 h-8 rounded-full surface-2 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="transfer-form" class="space-y-3.5">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-muted mb-1">မှ (From)</label>
+            <select id="tr-from" class="w-full px-3 py-2.5 text-sm">
+              <option value="KBZPay">KBZPay</option>
+              <option value="Cash">ငွေသား</option>
+              <option value="WavePay">WavePay</option>
+              <option value="CB Pay">CB Pay</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-muted mb-1">သို့ (To)</label>
+            <select id="tr-to" class="w-full px-3 py-2.5 text-sm">
+              <option value="Cash">ငွေသား</option>
+              <option value="KBZPay">KBZPay</option>
+              <option value="WavePay">WavePay</option>
+              <option value="CB Pay">CB Pay</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs text-muted mb-1">လွှဲမည့် ပမာဏ (Ks)</label>
+          <input id="tr-amount" type="number" inputmode="numeric" required min="1" placeholder="ဥပမာ - 50000" class="w-full px-3.5 py-3 text-lg font-extrabold" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-accent text-white font-bold text-sm active:scale-95">
+          ငွေလွှဲမှတ်တမ်း သိမ်းမည်
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Savings Goal Edit Modal -->
+  <div id="goal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="card w-full max-w-xs p-5 space-y-3.5">
+      <h3 class="text-base font-bold">စုငွေပန်းတိုင် ပြင်ဆင်မည်</h3>
+      <div>
+        <label class="block text-xs text-muted mb-1">ပန်းတိုင် အမည်</label>
+        <input id="goal-name-input" type="text" class="w-full px-3 py-2.5 text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs text-muted mb-1">လက်ရှိ စုမိငွေ (Ks)</label>
+        <input id="goal-saved-input" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2.5 text-sm font-bold" />
+      </div>
+      <div>
+        <label class="block text-xs text-muted mb-1">ရည်မှန်းချက် ပမာဏ (Ks)</label>
+        <input id="goal-target-input" type="number" inputmode="numeric" min="1" class="w-full px-3 py-2.5 text-sm font-bold" />
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button id="cancel-goal-modal" class="flex-1 py-2.5 rounded-xl surface-2 text-sm font-medium">ပယ်ဖျက်</button>
+        <button id="save-goal-modal" class="flex-1 py-2.5 rounded-xl bg-accent text-white text-sm font-bold">သိမ်းမည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Budget Edit Modal -->
+  <div id="budget-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="card w-full max-w-xs p-5 space-y-4">
+      <h3 id="budget-modal-title" class="text-base font-bold">ဘတ်ဂျက် သတ်မှတ်မည်</h3>
+      <div>
+        <label class="block text-xs text-muted mb-1">လစဉ် ကန့်သတ်ပမာဏ (Ks)</label>
+        <input id="budget-limit-input" type="number" inputmode="numeric" min="0" class="w-full px-3 py-2.5 text-base font-bold" />
+      </div>
+      <div class="flex gap-2">
+        <button id="cancel-budget-modal" class="flex-1 py-2.5 rounded-xl surface-2 text-sm font-medium">ပယ်ဖျက်</button>
+        <button id="save-budget-modal" class="flex-1 py-2.5 rounded-xl bg-accent text-white text-sm font-bold">သိမ်းမည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="card w-full max-w-xs p-5 space-y-4 text-center">
+      <div class="w-12 h-12 mx-auto rounded-full bg-rose-500/15 text-rose-400 flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 id="confirm-title" class="text-base font-bold mb-1">သေချာပါသလား?</h3>
+        <p id="confirm-message" class="text-xs text-muted"></p>
+      </div>
+      <div class="flex gap-2">
+        <button id="confirm-cancel" class="flex-1 py-2.5 rounded-xl surface-2 text-sm font-medium">မလုပ်တော့ပါ</button>
+        <button id="confirm-ok" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-bold">လုပ်ဆောင်မည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+    <div class="card w-full max-w-xs p-5 space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Home Screen မှာ ထည့်နည်း</h3>
+        <button id="close-install-modal" class="w-8 h-8 rounded-full surface-2 flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs text-muted leading-relaxed">
+        <p><strong class="text-white" style="color: var(--text);">Android (Chrome):</strong> ညာဘက်အပေါ် <b>⋮</b> ကိုနှိပ်ပြီး <b>Install app</b> သို့မဟုတ် <b>Add to Home screen</b> ကို ရွေးပါ။</p>
+        <p><strong class="text-white" style="color: var(--text);">iPhone (Safari):</strong> အောက်ခြေ <b>Share</b> ခလုတ်ကိုနှိပ်ပြီး <b>Add to Home Screen</b> ကို ရွေးပါ။</p>
+        <p id="pwa-status-note" class="text-[11px] text-accent font-semibold pt-1"></p>
+      </div>
+      <button id="ok-install-modal" class="w-full py-2.5 rounded-xl bg-accent text-white text-sm font-bold">နားလည်ပါပြီ</button>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      TX: 'pf_bold_tx_v1',
+      BUDGETS: 'pf_bold_budgets_v1',
+      GOAL: 'pf_bold_goal_v1',
+      THEME: 'pf_bold_theme_v1',
+      PIN: 'pf_bold_pin_v1',
+      EFFECTS: 'pf_bold_effects_v1'
+    };
+
+    const WALLETS = ['Cash', 'KBZPay', 'WavePay', 'CB Pay'];
+    const WALLET_LABELS = { Cash: 'ငွေသား', KBZPay: 'KBZPay', WavePay: 'WavePay', 'CB Pay': 'CB Pay' };
+    const MY_MONTHS = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
+
+    const CATEGORIES = {
+      expense: [
+        { id: 'Food', label: 'အစားအသောက်', icon: 'utensils', color: '#f97316' },
+        { id: 'Transport', label: 'သွားလာရေး', icon: 'car', color: '#38bdf8' },
+        { id: 'Housing', label: 'အိမ်စရိတ်', icon: 'home', color: '#a78bfa' },
+        { id: 'Phone/Internet', label: 'ဖုန်း/အင်တာနက်', icon: 'wifi', color: '#22d3ee' },
+        { id: 'Shopping', label: 'ဈေးဝယ်', icon: 'shopping-bag', color: '#f472b6' },
+        { id: 'Entertainment', label: 'အပန်းဖြေ', icon: 'film', color: '#facc15' },
+        { id: 'Transfer', label: 'ငွေလွှဲ', icon: 'arrow-left-right', color: '#64748b' },
+        { id: 'Other', label: 'အခြား', icon: 'more-horizontal', color: '#94a3b8' }
+      ],
+      income: [
+        { id: 'Salary', label: 'လစာဝင်ငွေ', icon: 'briefcase', color: '#10b981' },
+        { id: 'Transfer', label: 'ငွေလွှဲဝင်', icon: 'arrow-left-right', color: '#14b8a6' },
+        { id: 'Other', label: 'အခြားဝင်ငွေ', icon: 'plus-circle', color: '#34d399' }
+      ]
+    };
+    const ALL_CATEGORIES = [...CATEGORIES.expense, ...CATEGORIES.income];
+
+    let transactions = [];
+    let budgets = {};
+    let savingsGoal = { title: 'အရေးပေါ် စုငွေပန်းတိုင်', saved: 780000, target: 1000000 };
+    let currentTheme = 'dark';
+    let selectedWallet = 'all';
+    let currentTab = 'home';
+    let analyticsDate = new Date();
+    let txModalType = 'expense';
+    let chartInstance = null;
+    let editingBudgetCat = null;
+    let hideBalance = false;
+    let pinMode = 'unlock';
+    let pinInput = '';
+    let effectsEnabled = true;
+    let txCollapsed = false;
+    let lastRenderedBalance = null;
+    const getTodayISO = () => new Date().toISOString().split('T')[0];
+    const getMonthKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const getTimeGreeting = (d = new Date()) => {
+      const h = d.getHours();
+      if (h >= 5 && h < 12) return 'မင်္ဂလာနံနက်ခင်းပါ (Morning)';
+      if (h >= 12 && h < 17) return 'မင်္ဂလာနေ့လယ်ခင်းပါ (Afternoon)';
+      if (h >= 17 && h < 21) return 'မင်္ဂလာညနေခင်းပါ (Evening)';
+      return 'မင်္ဂလာညချမ်းပါ (Night)';
+    };
+    const getCatMeta = (id) => ALL_CATEGORIES.find(c => c.id === id) || { id, label: id, icon: 'tag', color: '#94a3b8' };
+    const fmtNum = (n) => Number(n || 0).toLocaleString('en-US');
+    const formatKs = (n) => `${fmtNum(n)} Ks`;
+
+    let pendingConfirmCallback = null;
+    function openConfirm(title, message, onConfirm) {
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function triggerHaptic(ms = 10) {
+      if (!effectsEnabled) return;
+      try {
+        if (navigator.vibrate) navigator.vibrate(ms);
+      } catch {}
+    }
+
+    function spawnRipple(e, host) {
+      if (!effectsEnabled || !host) return;
+      const rect = host.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height);
+      const clientX = e.clientX ?? (e.touches && e.touches[0]?.clientX) ?? (rect.left + rect.width / 2);
+      const clientY = e.clientY ?? (e.touches && e.touches[0]?.clientY) ?? (rect.top + rect.height / 2);
+      const wave = document.createElement('span');
+      wave.className = 'ripple-wave';
+      wave.style.width = `${size}px`;
+      wave.style.height = `${size}px`;
+      wave.style.left = `${clientX - rect.left}px`;
+      wave.style.top = `${clientY - rect.top}px`;
+      host.appendChild(wave);
+      setTimeout(() => wave.remove(), 560);
+    }
+
+    function pulseIcon(el, cls = 'icon-bounce') {
+      if (!effectsEnabled || !el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+      setTimeout(() => el.classList.remove(cls), 500);
+    }
+
+    function animateNumber(el, targetVal, duration = 420) {
+      if (!el) return;
+      if (!effectsEnabled || lastRenderedBalance === null) {
+        el.textContent = fmtNum(targetVal);
+        return;
+      }
+      const startVal = lastRenderedBalance;
+      if (startVal === targetVal) {
+        el.textContent = fmtNum(targetVal);
+        return;
+      }
+      const startTime = performance.now();
+      const step = (now) => {
+        const p = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - p, 3);
+        const current = Math.round(startVal + (targetVal - startVal) * eased);
+        el.textContent = fmtNum(current);
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
+    function applyEffectsSetting(enabled, notify = false) {
+      effectsEnabled = !!enabled;
+      document.documentElement.setAttribute('data-effects', effectsEnabled ? 'on' : 'off');
+      localStorage.setItem(STORAGE_KEYS.EFFECTS, effectsEnabled ? 'on' : 'off');
+      const btn = document.getElementById('toggle-effects-btn');
+      const status = document.getElementById('effects-status-text');
+      if (btn && status) {
+        btn.textContent = effectsEnabled ? 'ဖွင့်ထားသည်' : 'ပိတ်ထားသည်';
+        btn.className = effectsEnabled
+          ? 'ripple-host px-4 py-2 rounded-xl text-xs font-bold bg-accent text-white active:scale-95'
+          : 'ripple-host px-4 py-2 rounded-xl text-xs font-bold surface-2 text-muted active:scale-95';
+        status.textContent = effectsEnabled ? 'ဖွင့်ထားပါသည် (Android Haptic ပါဝင်)' : 'ပိတ်ထားပါသည် (Battery သက်သာစေရန်)';
+      }
+      if (notify) showToast(effectsEnabled ? 'Tap Effects ဖွင့်လိုက်ပါပြီ' : 'Tap Effects ပိတ်လိုက်ပါပြီ');
+    }
+
+    function loadData() {
+      const savedTx = localStorage.getItem(STORAGE_KEYS.TX);
+      if (savedTx) {
+        transactions = JSON.parse(savedTx);
+      } else {
+        const m = getMonthKey(new Date());
+        transactions = [
+          { id: 's1', type: 'income', amount: 850000, category: 'Salary', wallet: 'CB Pay', date: `${m}-01`, note: 'လစာဝင်ငွေ (Salary)' },
+          { id: 's2', type: 'income', amount: 520000, category: 'Other', wallet: 'KBZPay', date: `${m}-02`, note: 'အပိုဝင်ငွေ (Freelance)' },
+          { id: 's3', type: 'expense', amount: 18500, category: 'Food', wallet: 'Cash', date: `${m}-05`, note: 'Grab Food' },
+          { id: 's4', type: 'expense', amount: 42600, category: 'Shopping', wallet: 'KBZPay', date: `${m}-08`, note: 'City Mart Supermarket' },
+          { id: 's5', type: 'expense', amount: 25000, category: 'Phone/Internet', wallet: 'WavePay', date: `${m}-10`, note: 'ဖုန်းဘေလ်နှင့် အင်တာနက်' }
+        ];
+        saveTransactions();
+      }
+
+      const savedBudgets = localStorage.getItem(STORAGE_KEYS.BUDGETS);
+      if (savedBudgets) budgets = JSON.parse(savedBudgets);
+      else {
+        budgets = { Food: 250000, Transport: 80000, Housing: 200000, 'Phone/Internet': 40000, Shopping: 120000, Entertainment: 60000, Other: 50000 };
+        saveBudgets();
+      }
+
+      const savedGoal = localStorage.getItem(STORAGE_KEYS.GOAL);
+      if (savedGoal) savingsGoal = JSON.parse(savedGoal);
+
+      applyEffectsSetting(localStorage.getItem(STORAGE_KEYS.EFFECTS) !== 'off', false);
+      applyTheme(localStorage.getItem(STORAGE_KEYS.THEME) || 'dark', false);
+    }
+
+    const saveTransactions = () => localStorage.setItem(STORAGE_KEYS.TX, JSON.stringify(transactions));
+    const saveBudgets = () => localStorage.setItem(STORAGE_KEYS.BUDGETS, JSON.stringify(budgets));
+    const saveGoal = () => localStorage.setItem(STORAGE_KEYS.GOAL, JSON.stringify(savingsGoal));
+
+    function applyTheme(theme, notify = true) {
+      currentTheme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem(STORAGE_KEYS.THEME, theme);
+
+      const themeColors = { dark: '#070d19', light: '#f1f5f9', reading: '#ede2c8' };
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', themeColors[theme] || '#070d19');
+
+      const iconMap = { dark: 'moon', light: 'sun', reading: 'book-open' };
+      document.getElementById('quick-theme-icon').setAttribute('data-lucide', iconMap[theme] || 'moon');
+
+      document.querySelectorAll('.theme-opt').forEach(btn => {
+        const active = btn.dataset.setTheme === theme;
+        btn.style.borderColor = active ? 'var(--accent)' : 'var(--border)';
+        btn.style.borderWidth = active ? '2px' : '1px';
+      });
+      lucide.createIcons();
+      if (currentTab === 'analytics') renderAnalytics();
+      if (notify) {
+        const names = { dark: 'Dark Navy Mood', light: 'Light Mood', reading: 'Reading Mood' };
+        showToast(`${names[theme]} သို့ ပြောင်းပြီးပါပြီ`);
+      }
+    }
+
+    function cycleTheme() {
+      const order = ['dark', 'light', 'reading'];
+      applyTheme(order[(order.indexOf(currentTheme) + 1) % order.length]);
+    }
+
+    window.switchTab = (tabName) => {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tabName;
+        btn.classList.toggle('active', isActive);
+        if (isActive) {
+          const ic = btn.querySelector('svg, i');
+          pulseIcon(ic, 'glow-flash');
+        }
+      });
+      triggerHaptic(8);
+      renderAll();
+    };
+
+    function renderAll() {
+      const now = new Date();
+      document.getElementById('header-greeting').textContent = getTimeGreeting(now);
+      document.getElementById('header-month-label').textContent = `${MY_MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+      renderHome();
+      renderAnalytics();
+      renderBudget();
+      renderSettings();
+      lucide.createIcons();
+    }
+
+    function renderHome() {
+      const mKey = getMonthKey(new Date());
+      let totalBalance = 0;
+      let monthIncome = 0;
+      let monthExpense = 0;
+      const walletTotals = { Cash: 0, KBZPay: 0, WavePay: 0, 'CB Pay': 0 };
+
+      transactions.forEach(t => {
+        const delta = t.type === 'income' ? t.amount : -t.amount;
+        totalBalance += delta;
+        if (walletTotals[t.wallet] !== undefined) walletTotals[t.wallet] += delta;
+        if (t.date.startsWith(mKey)) {
+          if (t.type === 'income') monthIncome += t.amount;
+          else monthExpense += t.amount;
+        }
+      });
+
+      const surplus = monthIncome - monthExpense;
+      const balEl = document.getElementById('total-balance');
+      if (hideBalance) {
+        balEl.textContent = '••••••';
+        lastRenderedBalance = null;
+      } else {
+        animateNumber(balEl, totalBalance);
+        lastRenderedBalance = totalBalance;
+      }
+      document.getElementById('hide-bal-icon').setAttribute('data-lucide', hideBalance ? 'eye-off' : 'eye');
+      document.getElementById('hero-surplus-text').textContent = `${surplus >= 0 ? '+' : ''}${formatKs(surplus)} ဒီလ`;
+
+      // Wallet Pills
+      const pillsEl = document.getElementById('wallet-pills');
+      pillsEl.innerHTML = [
+        `<button class="ripple-host press-squish wallet-pill text-xs font-semibold ${selectedWallet === 'all' ? 'active' : ''}" onclick="setWalletFilter('all')">အားလုံး</button>`,
+        ...WALLETS.map(w => `
+          <button class="ripple-host press-squish wallet-pill text-xs font-semibold flex items-center gap-1.5 ${selectedWallet === w ? 'active' : ''}" onclick="setWalletFilter('${w}')">
+            <span>${WALLET_LABELS[w]}</span>
+            <span class="opacity-75">· ${hideBalance ? '•••' : Math.round(walletTotals[w] / 1000) + 'K'}</span>
+          </button>
+        `)
+      ].join('');
+
+      // Monthly Budget Ring
+      const totalLimit = Object.values(budgets).reduce((a, b) => a + Number(b || 0), 0);
+      const pct = totalLimit > 0 ? Math.min(100, Math.round((monthExpense / totalLimit) * 100)) : 0;
+      const circumference = 188.5;
+      const offset = circumference - (pct / 100) * circumference;
+      const ring = document.getElementById('home-budget-ring');
+      ring.style.strokeDashoffset = offset;
+      ring.style.stroke = pct >= 100 ? 'var(--expense)' : (pct >= 80 ? 'var(--warning)' : 'var(--accent)');
+      document.getElementById('home-budget-pct').textContent = `${pct}%`;
+      document.getElementById('home-budget-spent').textContent = fmtNum(monthExpense);
+      document.getElementById('home-budget-limit').textContent = fmtNum(totalLimit);
+      const rem = totalLimit - monthExpense;
+      const remEl = document.getElementById('home-budget-remaining');
+      remEl.textContent = rem >= 0 ? `${formatKs(rem)} ကျန်သေးသည်` : `${formatKs(Math.abs(rem))} ကျော်လွန်နေသည်`;
+      remEl.style.color = rem >= 0 ? 'var(--accent-text)' : 'var(--expense)';
+
+      // Savings Goal
+      const gPct = savingsGoal.target > 0 ? Math.min(100, Math.round((savingsGoal.saved / savingsGoal.target) * 100)) : 0;
+      document.getElementById('goal-title-display').textContent = savingsGoal.title;
+      document.getElementById('goal-pct-display').textContent = `${gPct}%`;
+      document.getElementById('goal-progress-bar').style.width = `${gPct}%`;
+      document.getElementById('goal-saved-display').textContent = `${formatKs(savingsGoal.saved)} စုပြီး`;
+      document.getElementById('goal-target-display').textContent = `ပန်းတိုင်: ${formatKs(savingsGoal.target)}`;
+
+      // Recent Transactions
+      const filtered = transactions
+        .filter(t => selectedWallet === 'all' || t.wallet === selectedWallet)
+        .sort((a, b) => new Date(b.date) - new Date(a.date));
+
+      document.getElementById('tx-filter-badge').textContent = selectedWallet === 'all' ? `${filtered.length} ခု` : WALLET_LABELS[selectedWallet];
+
+      const listEl = document.getElementById('tx-list');
+      if (txCollapsed) {
+        listEl.innerHTML = `<div class="card p-3.5 text-center text-xs text-muted">စာရင်းများကို ခေတ္တဝှက်ထားသည် (${filtered.length} ခု)</div>`;
+        return;
+      }
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="card p-8 text-center text-sm text-muted">မှတ်တမ်း မရှိသေးပါ။ အောက်ခြေက <b>+</b> ခလုတ်ကို နှိပ်ပြီး စာရင်းသွင်းနိုင်ပါသည်။</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(tx => {
+        const meta = getCatMeta(tx.category);
+        const isInc = tx.type === 'income';
+        return `
+          <div class="ripple-host card p-3.5 flex items-center gap-3 cursor-pointer" onclick="openTxModal('${tx.id}')">
+            <div class="w-10 h-10 rounded-2xl flex items-center justify-center shrink-0" style="background-color: ${meta.color}1e; color: ${meta.color};">
+              <i data-lucide="${meta.icon}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+              <p class="text-sm font-bold truncate">${tx.note || meta.label}</p>
+              <p class="text-[11px] text-muted mt-0.5">${meta.label} · ${tx.date} · ${WALLET_LABELS[tx.wallet] || tx.wallet}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold" style="color: ${isInc ? 'var(--income)' : 'var(--expense)'};">
+                ${isInc ? '+' : '-'}${fmtNum(tx.amount)}
+              </p>
+              <p class="text-[10px] text-muted">Ks</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.setWalletFilter = (w) => {
+      selectedWallet = w;
+      renderHome();
+      lucide.createIcons();
+    };
+
+    function renderAnalytics() {
+      const mKey = getMonthKey(analyticsDate);
+      document.getElementById('analytics-month-label').textContent = `${MY_MONTHS[analyticsDate.getMonth()]} ${analyticsDate.getFullYear()}`;
+      const monthTxs = transactions.filter(t => t.date.startsWith(mKey) && t.category !== 'Transfer');
+
+      let income = 0, expense = 0;
+      const catTotals = {};
+      monthTxs.forEach(t => {
+        if (t.type === 'income') income += t.amount;
+        else { expense += t.amount; catTotals[t.category] = (catTotals[t.category] || 0) + t.amount; }
+      });
+
+      document.getElementById('an-income').textContent = formatKs(income);
+      document.getElementById('an-expense').textContent = formatKs(expense);
+      document.getElementById('chart-center-total').textContent = formatKs(expense);
+
+      const entries = Object.entries(catTotals).sort((a, b) => b[1] - a[1]);
+      const canvas = document.getElementById('expenseChart');
+      const emptyEl = document.getElementById('analytics-empty');
+      const breakdownEl = document.getElementById('analytics-breakdown');
+
+      if (entries.length === 0) {
+        canvas.parentElement.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        breakdownEl.innerHTML = `<p class="text-xs text-muted text-center py-2">ပြသရန် အချက်အလက် မရှိပါ</p>`;
+        return;
+      }
+
+      canvas.parentElement.classList.remove('hidden');
+      emptyEl.classList.add('hidden');
+
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+          labels: entries.map(([id]) => getCatMeta(id).label),
+          datasets: [{
+            data: entries.map(([, val]) => val),
+            backgroundColor: entries.map(([id]) => getCatMeta(id).color),
+            borderWidth: 0,
+            hoverOffset: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          cutout: '72%',
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      breakdownEl.innerHTML = entries.map(([id, val]) => {
+        const meta = getCatMeta(id);
+        const pct = expense > 0 ? Math.round((val / expense) * 100) : 0;
+        return `
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="flex items-center gap-2 font-semibold">
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${meta.color};"></span>
+                ${meta.label}
+              </span>
+              <span class="font-bold">${formatKs(val)} <span class="text-muted">(${pct}%)</span></span>
+            </div>
+            <div class="w-full h-2 rounded-full surface-2 overflow-hidden">
+              <div class="h-full rounded-full" style="width: ${pct}%; background-color: ${meta.color};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderBudget() {
+      const mKey = getMonthKey(new Date());
+      let income = 0, expense = 0;
+      const spentByCat = {};
+
+      transactions.forEach(t => {
+        if (!t.date.startsWith(mKey) || t.category === 'Transfer') return;
+        if (t.type === 'income') income += t.amount;
+        else { expense += t.amount; spentByCat[t.category] = (spentByCat[t.category] || 0) + t.amount; }
+      });
+
+      const surplus = income - expense;
+      const sRate = income > 0 ? Math.max(0, Math.round((surplus / income) * 100)) : 0;
+      const totalLimit = Object.values(budgets).reduce((a, b) => a + Number(b || 0), 0);
+
+      const sEl = document.getElementById('budget-surplus');
+      sEl.textContent = formatKs(surplus);
+      sEl.style.color = surplus >= 0 ? 'var(--income)' : 'var(--expense)';
+      document.getElementById('budget-savings-rate').textContent = `${sRate}%`;
+      document.getElementById('budget-total-limit').textContent = formatKs(totalLimit);
+      document.getElementById('budget-total-spent').textContent = formatKs(expense);
+
+      document.getElementById('budget-list').innerHTML = CATEGORIES.expense.filter(c => c.id !== 'Transfer').map(cat => {
+        const limit = Number(budgets[cat.id] || 0);
+        const spent = Number(spentByCat[cat.id] || 0);
+        const pct = limit > 0 ? Math.round((spent / limit) * 100) : (spent > 0 ? 100 : 0);
+        const barColor = pct >= 100 ? 'var(--expense)' : (pct >= 80 ? 'var(--warning)' : 'var(--accent)');
+        return `
+          <div class="card p-3.5 cursor-pointer active:scale-[0.99]" onclick="openBudgetModal('${cat.id}')">
+            <div class="flex items-center justify-between mb-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center" style="background-color: ${cat.color}1e; color: ${cat.color};">
+                  <i data-lucide="${cat.icon}" class="w-4 h-4"></i>
+                </div>
+                <div>
+                  <p class="text-sm font-bold">${cat.label}</p>
+                  <p class="text-[11px] text-muted">${formatKs(spent)} / ${formatKs(limit)}</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold" style="color: ${barColor};">${pct}%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full surface-2 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, pct)}%; background-color: ${barColor};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettings() {
+      const hasPin = !!localStorage.getItem(STORAGE_KEYS.PIN);
+      document.getElementById('pin-status-text').textContent = hasPin ? 'လက်ရှိ ဖွင့်ထားပါသည်' : 'လက်ရှိ ပိတ်ထားပါသည်';
+      const btn = document.getElementById('toggle-pin-btn');
+      btn.textContent = hasPin ? 'ပိတ်မည်' : 'ဖွင့်မည်';
+      btn.className = hasPin ? 'ripple-host press-squish px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white' : 'ripple-host press-squish px-4 py-2 rounded-xl text-xs font-bold bg-accent text-white';
+      document.getElementById('lock-now-btn').classList.toggle('hidden', !hasPin);
+    }
+
+    // --- Modals ---
+    function populateCategories(type) {
+      document.getElementById('tx-category').innerHTML = CATEGORIES[type].map(c => `<option value="${c.id}">${c.label}</option>`).join('');
+    }
+
+    function setTxModalType(type) {
+      txModalType = type;
+      const eBtn = document.getElementById('type-expense-btn');
+      const iBtn = document.getElementById('type-income-btn');
+      if (type === 'expense') {
+        eBtn.className = 'py-2 rounded-lg text-sm font-bold transition-all bg-rose-500 text-white';
+        iBtn.className = 'py-2 rounded-lg text-sm font-bold transition-all text-muted';
+      } else {
+        iBtn.className = 'py-2 rounded-lg text-sm font-bold transition-all bg-emerald-500 text-white';
+        eBtn.className = 'py-2 rounded-lg text-sm font-bold transition-all text-muted';
+      }
+      populateCategories(type);
+    }
+
+    window.openTxModal = (editId = null) => {
+      const modal = document.getElementById('tx-modal');
+      const delBtn = document.getElementById('tx-delete-btn');
+      document.getElementById('tx-form').reset();
+
+      if (editId) {
+        const tx = transactions.find(t => t.id === editId);
+        if (!tx) return;
+        document.getElementById('tx-modal-title').textContent = 'စာရင်း ပြင်ဆင်မည်';
+        document.getElementById('tx-id').value = tx.id;
+        setTxModalType(tx.type);
+        document.getElementById('tx-amount').value = tx.amount;
+        document.getElementById('tx-category').value = tx.category;
+        document.getElementById('tx-wallet').value = tx.wallet;
+        document.getElementById('tx-date').value = tx.date;
+        document.getElementById('tx-note').value = tx.note || '';
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('tx-modal-title').textContent = 'စာရင်းအသစ် ထည့်မည်';
+        document.getElementById('tx-id').value = '';
+        setTxModalType('expense');
+        document.getElementById('tx-date').value = getTodayISO();
+        delBtn.classList.add('hidden');
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    };
+
+    window.openTransferModal = () => {
+      document.getElementById('transfer-form').reset();
+      document.getElementById('transfer-modal').classList.remove('hidden');
+      document.getElementById('transfer-modal').classList.add('flex');
+    };
+
+    window.openGoalModal = () => {
+      document.getElementById('goal-name-input').value = savingsGoal.title;
+      document.getElementById('goal-saved-input').value = savingsGoal.saved;
+      document.getElementById('goal-target-input').value = savingsGoal.target;
+      document.getElementById('goal-modal').classList.remove('hidden');
+      document.getElementById('goal-modal').classList.add('flex');
+    };
+
+    window.openBudgetModal = (catId) => {
+      editingBudgetCat = catId;
+      document.getElementById('budget-modal-title').textContent = `${getCatMeta(catId).label} ဘတ်ဂျက်`;
+      document.getElementById('budget-limit-input').value = budgets[catId] || 0;
+      document.getElementById('budget-modal').classList.remove('hidden');
+      document.getElementById('budget-modal').classList.add('flex');
+    };
+
+    // --- PIN Lock ---
+    function openPinOverlay(mode) {
+      pinMode = mode;
+      pinInput = '';
+      updatePinDots();
+      const cancelBtn = document.getElementById('pin-cancel-btn');
+      if (mode === 'unlock') {
+        document.getElementById('pin-title').textContent = 'PIN နံပါတ် ရိုက်ထည့်ပါ';
+        document.getElementById('pin-subtitle').textContent = 'အက်ပ်ကို ဖွင့်ရန် ဂဏန်း ၄ လုံး ရိုက်ပါ';
+        cancelBtn.classList.add('invisible');
+      } else if (mode === 'setup') {
+        document.getElementById('pin-title').textContent = 'PIN အသစ် သတ်မှတ်ပါ';
+        document.getElementById('pin-subtitle').textContent = 'ဂဏန်း ၄ လုံး ရွေးချယ်ပါ';
+        cancelBtn.classList.remove('invisible');
+      } else {
+        document.getElementById('pin-title').textContent = 'လက်ရှိ PIN ရိုက်ထည့်ပါ';
+        document.getElementById('pin-subtitle').textContent = 'PIN ပိတ်ရန် အတည်ပြုပါ';
+        cancelBtn.classList.remove('invisible');
+      }
+      document.getElementById('pin-overlay').classList.remove('hidden');
+      document.getElementById('pin-overlay').classList.add('flex');
+    }
+
+    function updatePinDots() {
+      document.querySelectorAll('#pin-dots .pin-dot').forEach((d, i) => d.classList.toggle('filled', i < pinInput.length));
+    }
+
+    function handlePinComplete() {
+      const saved = localStorage.getItem(STORAGE_KEYS.PIN);
+      const overlay = document.getElementById('pin-overlay');
+      const dots = document.getElementById('pin-dots');
+
+      if (pinMode === 'setup') {
+        localStorage.setItem(STORAGE_KEYS.PIN, pinInput);
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        renderSettings();
+        showToast('PIN Lock ဖွင့်လိုက်ပါပြီ');
+      } else if (pinInput === saved) {
+        if (pinMode === 'disable') { localStorage.removeItem(STORAGE_KEYS.PIN); showToast('PIN Lock ပိတ်လိုက်ပါပြီ'); }
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+        renderSettings();
+      } else {
+        dots.classList.add('shake');
+        showToast('PIN မှားယွင်းနေပါသည်');
+        setTimeout(() => { dots.classList.remove('shake'); pinInput = ''; updatePinDots(); }, 350);
+      }
+    }
+
+    // --- Export ---
+    function downloadFile(content, filename, type) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Boot ---
+    document.addEventListener('DOMContentLoaded', () => {
+      // Inline Web App Manifest for standalone Web App feel
+      try {
+        const manifest = {
+          name: 'ကိုယ်ပိုင်ငွေကြေး — Bold Fintech',
+          short_name: 'ကိုယ်ပိုင်ငွေကြေး',
+          start_url: './',
+          display: 'standalone',
+          background_color: '#070d19',
+          theme_color: '#070d19',
+          icons: []
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch {}
+
+      loadData();
+      renderAll();
+      if (localStorage.getItem(STORAGE_KEYS.PIN)) openPinOverlay('unlock');
+
+      // Global ripple & haptic listener for .ripple-host elements
+      document.addEventListener('pointerdown', (e) => {
+        const host = e.target.closest('.ripple-host');
+        if (!host) return;
+        spawnRipple(e, host);
+        triggerHaptic(7);
+      }, { passive: true });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+      document.getElementById('quick-theme-btn').addEventListener('click', () => {
+        pulseIcon(document.getElementById('quick-theme-icon'), 'icon-bounce');
+        cycleTheme();
+      });
+      document.querySelectorAll('.theme-opt').forEach(btn => btn.addEventListener('click', () => applyTheme(btn.dataset.setTheme)));
+      document.getElementById('toggle-effects-btn').addEventListener('click', () => applyEffectsSetting(!effectsEnabled, true));
+
+      // Copy Toast + Shimmer on balance numbers
+      const copyBalHandler = (el, text) => {
+        if (!el || hideBalance) return;
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch {}
+        ta.remove();
+        if (effectsEnabled) {
+          el.classList.remove('shimmering');
+          void el.offsetWidth;
+          el.classList.add('shimmering');
+        }
+        triggerHaptic(12);
+        showToast(`ကူးယူပြီးပါပြီ: ${text}`);
+      };
+      document.getElementById('total-balance').addEventListener('click', (e) => {
+        const el = e.currentTarget;
+        copyBalHandler(el, `${el.textContent} Ks`);
+      });
+      document.getElementById('hero-surplus-pill').addEventListener('click', () => {
+        const txt = document.getElementById('hero-surplus-text').textContent;
+        copyBalHandler(document.getElementById('hero-surplus-pill'), txt);
+      });
+
+      // Expand/Collapse Chevron on Recent Transactions
+      document.getElementById('tx-group-toggle').addEventListener('click', () => {
+        txCollapsed = !txCollapsed;
+        document.getElementById('tx-group-chevron').classList.toggle('rotated', txCollapsed);
+        renderHome();
+        lucide.createIcons();
+      });
+
+      document.getElementById('toggle-hide-bal').addEventListener('click', () => {
+        hideBalance = !hideBalance;
+        renderHome();
+        lucide.createIcons();
+        pulseIcon(document.getElementById('hide-bal-icon'), 'icon-bounce');
+      });
+
+      document.getElementById('fab-add-btn').addEventListener('click', () => openTxModal());
+      document.getElementById('lock-now-btn').addEventListener('click', () => {
+        pulseIcon(document.getElementById('lock-now-btn'), 'icon-bounce');
+        openPinOverlay('unlock');
+      });
+      document.getElementById('type-expense-btn').addEventListener('click', () => setTxModalType('expense'));
+      document.getElementById('type-income-btn').addEventListener('click', () => setTxModalType('income'));
+
+      document.getElementById('tx-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('tx-id').value;
+        const payload = {
+          id: id || 'tx_' + Date.now(),
+          type: txModalType,
+          amount: Number(document.getElementById('tx-amount').value),
+          category: document.getElementById('tx-category').value,
+          wallet: document.getElementById('tx-wallet').value,
+          date: document.getElementById('tx-date').value,
+          note: document.getElementById('tx-note').value.trim()
+        };
+        if (id) {
+          const i = transactions.findIndex(t => t.id === id);
+          if (i > -1) transactions[i] = payload;
+          showToast('စာရင်း ပြင်ဆင်ပြီးပါပြီ');
+        } else {
+          transactions.push(payload);
+          showToast('စာရင်းအသစ် သိမ်းပြီးပါပြီ');
+        }
+        saveTransactions();
+        document.getElementById('tx-modal').classList.add('hidden');
+        document.getElementById('tx-modal').classList.remove('flex');
+        renderAll();
+      });
+
+      document.getElementById('tx-delete-btn').addEventListener('click', () => {
+        const id = document.getElementById('tx-id').value;
+        openConfirm('မှတ်တမ်း ဖျက်မည်လား?', 'ဤမှတ်တမ်းကို ပြန်ယူ၍ မရပါ။', () => {
+          transactions = transactions.filter(t => t.id !== id);
+          saveTransactions();
+          document.getElementById('tx-modal').classList.add('hidden');
+          document.getElementById('tx-modal').classList.remove('flex');
+          renderAll();
+          showToast('မှတ်တမ်း ဖျက်ပြီးပါပြီ');
+        });
+      });
+
+      // Transfer
+      document.getElementById('close-transfer-modal').addEventListener('click', () => {
+        document.getElementById('transfer-modal').classList.add('hidden');
+        document.getElementById('transfer-modal').classList.remove('flex');
+      });
+      document.getElementById('transfer-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const from = document.getElementById('tr-from').value;
+        const to = document.getElementById('tr-to').value;
+        const amount = Number(document.getElementById('tr-amount').value);
+        if (from === to) { showToast('တူညီသော ပိုက်ဆံအိတ်သို့ လွှဲ၍မရပါ'); return; }
+        const date = getTodayISO();
+        const ts = Date.now();
+        transactions.push(
+          { id: `tr_out_${ts}`, type: 'expense', amount, category: 'Transfer', wallet: from, date, note: `${WALLET_LABELS[to]} သို့ ငွေလွှဲ` },
+          { id: `tr_in_${ts}`, type: 'income', amount, category: 'Transfer', wallet: to, date, note: `${WALLET_LABELS[from]} မှ ငွေလွှဲဝင်` }
+        );
+        saveTransactions();
+        document.getElementById('transfer-modal').classList.add('hidden');
+        document.getElementById('transfer-modal').classList.remove('flex');
+        renderAll();
+        showToast('ငွေလွှဲမှတ်တမ်း သိမ်းပြီးပါပြီ');
+      });
+
+      // Savings Goal
+      document.getElementById('cancel-goal-modal').addEventListener('click', () => {
+        document.getElementById('goal-modal').classList.add('hidden');
+        document.getElementById('goal-modal').classList.remove('flex');
+      });
+      document.getElementById('save-goal-modal').addEventListener('click', () => {
+        savingsGoal = {
+          title: document.getElementById('goal-name-input').value.trim() || 'စုငွေပန်းတိုင်',
+          saved: Number(document.getElementById('goal-saved-input').value || 0),
+          target: Math.max(1, Number(document.getElementById('goal-target-input').value || 1))
+        };
+        saveGoal();
+        document.getElementById('goal-modal').classList.add('hidden');
+        document.getElementById('goal-modal').classList.remove('flex');
+        renderHome();
+        showToast('စုငွေပန်းတိုင် သိမ်းပြီးပါပြီ');
+      });
+
+      // Budget
+      document.getElementById('cancel-budget-modal').addEventListener('click', () => {
+        document.getElementById('budget-modal').classList.add('hidden');
+        document.getElementById('budget-modal').classList.remove('flex');
+      });
+      document.getElementById('save-budget-modal').addEventListener('click', () => {
+        if (!editingBudgetCat) return;
+        budgets[editingBudgetCat] = Number(document.getElementById('budget-limit-input').value || 0);
+        saveBudgets();
+        document.getElementById('budget-modal').classList.add('hidden');
+        document.getElementById('budget-modal').classList.remove('flex');
+        renderAll();
+        showToast('ဘတ်ဂျက် သိမ်းပြီးပါပြီ');
+      });
+
+      // Analytics Month
+      document.getElementById('prev-month-btn').addEventListener('click', (e) => {
+        pulseIcon(e.currentTarget.querySelector('svg, i'), 'icon-bounce');
+        analyticsDate.setMonth(analyticsDate.getMonth() - 1);
+        renderAnalytics();
+        lucide.createIcons();
+      });
+      document.getElementById('next-month-btn').addEventListener('click', (e) => {
+        pulseIcon(e.currentTarget.querySelector('svg, i'), 'icon-bounce');
+        analyticsDate.setMonth(analyticsDate.getMonth() + 1);
+        renderAnalytics();
+        lucide.createIcons();
+      });
+
+      // Close Tx Modal
+      document.getElementById('close-tx-modal').addEventListener('click', () => {
+        document.getElementById('tx-modal').classList.add('hidden');
+        document.getElementById('tx-modal').classList.remove('flex');
+      });
+
+      // PIN Keypad & Toggle
+      document.querySelectorAll('.pin-key').forEach(key => {
+        key.addEventListener('click', () => {
+          if (pinInput.length >= 4) return;
+          pinInput += key.dataset.val;
+          updatePinDots();
+          if (pinInput.length === 4) handlePinComplete();
+        });
+      });
+      document.getElementById('pin-backspace').addEventListener('click', () => {
+        pinInput = pinInput.slice(0, -1);
+        updatePinDots();
+      });
+      document.getElementById('pin-cancel-btn').addEventListener('click', () => {
+        document.getElementById('pin-overlay').classList.add('hidden');
+        document.getElementById('pin-overlay').classList.remove('flex');
+      });
+      document.getElementById('toggle-pin-btn').addEventListener('click', () => {
+        const hasPin = !!localStorage.getItem(STORAGE_KEYS.PIN);
+        openPinOverlay(hasPin ? 'disable' : 'setup');
+      });
+
+      // Confirm Modal handlers
+      document.getElementById('confirm-cancel').addEventListener('click', () => {
+        pendingConfirmCallback = null;
+        document.getElementById('confirm-modal').classList.add('hidden');
+        document.getElementById('confirm-modal').classList.remove('flex');
+      });
+      document.getElementById('confirm-ok').addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        pendingConfirmCallback = null;
+        document.getElementById('confirm-modal').classList.add('hidden');
+        document.getElementById('confirm-modal').classList.remove('flex');
+        if (typeof cb === 'function') cb();
+      });
+
+      // Export / Import / Reset
+      document.getElementById('install-guide-btn').addEventListener('click', () => {
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+        document.getElementById('pwa-status-note').textContent = isStandalone
+          ? 'ယခု Web App Mode (Standalone) ဖြင့် ဖွင့်ထားပါသည်။'
+          : 'ဖိုင်ကို GitHub Pages / Netlify / Vercel မှာ တင်ပြီး ဖွင့်ပါက App အဖြစ် Install လုပ်နိုင်ပါသည်။';
+        const m = document.getElementById('install-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        lucide.createIcons();
+      });
+      const closeInstall = () => {
+        const m = document.getElementById('install-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      };
+      document.getElementById('close-install-modal').addEventListener('click', closeInstall);
+      document.getElementById('ok-install-modal').addEventListener('click', closeInstall);
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const rows = [['Date', 'Type', 'Category', 'Wallet', 'Amount', 'Note'].join(',')];
+        transactions.forEach(t => rows.push([t.date, t.type, t.category, t.wallet, t.amount, `"${(t.note || '').replace(/"/g, '""')}"`].join(',')));
+        downloadFile('\uFEFF' + rows.join('\n'), `finance_${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV ထုတ်ယူပြီးပါပြီ');
+      });
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        downloadFile(JSON.stringify({ transactions, budgets, savingsGoal }, null, 2), `finance_backup_${getTodayISO()}.json`, 'application/json');
+        showToast('Backup JSON သိမ်းပြီးပါပြီ');
+      });
+      document.getElementById('import-json-input').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const p = JSON.parse(ev.target.result);
+            if (Array.isArray(p.transactions)) { transactions = p.transactions; saveTransactions(); }
+            if (p.budgets) { budgets = p.budgets; saveBudgets(); }
+            if (p.savingsGoal) { savingsGoal = p.savingsGoal; saveGoal(); }
+            renderAll(); showToast('Backup ပြန်သွင်းပြီးပါပြီ');
+          } catch { showToast('ဖိုင်ပုံစံ မှားယွင်းနေပါသည်'); }
+        };
+        reader.readAsText(file); e.target.value = '';
+      });
+      document.getElementById('clear-data-btn').addEventListener('click', () => {
+        openConfirm('ဒေတာအားလုံး ဖျက်မည်လား?', 'စာရင်းမှတ်တမ်းအားလုံး ဖျက်သိမ်းသွားပါမည်။', () => {
+          transactions = []; saveTransactions(); renderAll(); showToast('ဒေတာအားလုံး ဖျက်ပြီးပါပြီ');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
