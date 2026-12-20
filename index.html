@@ -7,6 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ကိုယ်ပိုင်ငွေကြေး" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="" />
   <title>ကိုယ်ပိုင်ငွေကြေး — Bold Fintech</title>
   <!-- Google Fonts: Inter & Noto Sans Myanmar -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -840,6 +841,7 @@
               <option value="KBZPay">KBZPay</option>
               <option value="WavePay">WavePay</option>
               <option value="CB Pay">CB Pay</option>
+              <option value="UAB Pay">UAB Pay</option>
             </select>
           </div>
         </div>
@@ -884,6 +886,17 @@
               <option value="Cash">ငွေသား</option>
               <option value="WavePay">WavePay</option>
               <option value="CB Pay">CB Pay</option>
+              <option value="UAB Pay">UAB Pay</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-muted mb-1">သို့ (To)</label>
+            <select id="tr-to" class="w-full px-3 py-2.5 text-sm">
+              <option value="Cash">ငွေသား</option>
+              <option value="KBZPay">KBZPay</option>
+              <option value="WavePay">WavePay</option>
+              <option value="CB Pay">CB Pay</option>
+              <option value="UAB Pay">UAB Pay</option>
             </select>
           </div>
           <div>
@@ -971,6 +984,32 @@
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
+      <!-- App Icon / Logo Preview when installed on Home Screen -->
+      <div class="p-3.5 rounded-2xl surface-2 flex items-center gap-3.5">
+        <svg id="pwa-logo-preview" class="w-16 h-16 rounded-2xl shrink-0 shadow-lg" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-label="App Logo Preview">
+          <defs>
+            <linearGradient id="mfBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0b172a" />
+              <stop offset="55%" stop-color="#064e3b" />
+              <stop offset="100%" stop-color="#10b981" />
+            </linearGradient>
+            <linearGradient id="mfShine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#6ee7b7" />
+              <stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="120" fill="url(#mfBg)" />
+          <circle cx="390" cy="128" r="96" fill="#34d399" opacity="0.18" />
+          <path d="M128 340 L214 236 L278 292 L386 168" fill="none" stroke="url(#mfShine)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="386" cy="168" r="26" fill="#ffffff" />
+          <text x="256" y="428" text-anchor="middle" fill="#ecfdf5" font-family="Inter, sans-serif" font-size="82" font-weight="800" letter-spacing="4">MF</text>
+        </svg>
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-accent font-bold">Install Icon Preview</p>
+          <p class="text-sm font-extrabold truncate">ကိုယ်ပိုင်ငွေကြေး</p>
+          <p class="text-[11px] text-muted">Bold Fintech · 512×512</p>
+        </div>
+      </div>
       <div class="space-y-2.5 text-xs text-muted leading-relaxed">
         <p><strong class="text-white" style="color: var(--text);">Android (Chrome):</strong> ညာဘက်အပေါ် <b>⋮</b> ကိုနှိပ်ပြီး <b>Install app</b> သို့မဟုတ် <b>Add to Home screen</b> ကို ရွေးပါ။</p>
         <p><strong class="text-white" style="color: var(--text);">iPhone (Safari):</strong> အောက်ခြေ <b>Share</b> ခလုတ်ကိုနှိပ်ပြီး <b>Add to Home Screen</b> ကို ရွေးပါ။</p>
@@ -990,8 +1029,8 @@
       EFFECTS: 'pf_bold_effects_v1'
     };
 
-    const WALLETS = ['Cash', 'KBZPay', 'WavePay', 'CB Pay'];
-    const WALLET_LABELS = { Cash: 'ငွေသား', KBZPay: 'KBZPay', WavePay: 'WavePay', 'CB Pay': 'CB Pay' };
+    const WALLETS = ['Cash', 'KBZPay', 'WavePay', 'CB Pay', 'UAB Pay'];
+    const WALLET_LABELS = { Cash: 'ငွေသား', KBZPay: 'KBZPay', WavePay: 'WavePay', 'CB Pay': 'CB Pay', 'UAB Pay': 'UAB Pay' };
     const MY_MONTHS = ['ဇန်နဝါရီ', 'ဖေဖော်ဝါရီ', 'မတ်', 'ဧပြီ', 'မေ', 'ဇွန်', 'ဇူလိုင်', 'ဩဂုတ်', 'စက်တင်ဘာ', 'အောက်တိုဘာ', 'နိုဝင်ဘာ', 'ဒီဇင်ဘာ'];
 
     const CATEGORIES = {
@@ -1225,7 +1264,7 @@
       let totalBalance = 0;
       let monthIncome = 0;
       let monthExpense = 0;
-      const walletTotals = { Cash: 0, KBZPay: 0, WavePay: 0, 'CB Pay': 0 };
+      const walletTotals = { Cash: 0, KBZPay: 0, WavePay: 0, 'CB Pay': 0, 'UAB Pay': 0 };
 
       transactions.forEach(t => {
         const delta = t.type === 'income' ? t.amount : -t.amount;
@@ -1590,8 +1629,14 @@
 
     // --- Boot ---
     document.addEventListener('DOMContentLoaded', () => {
-      // Inline Web App Manifest for standalone Web App feel
+      // Inline SVG Icon + Web App Manifest for standalone Web App feel
       try {
+        const svgEl = document.getElementById('pwa-logo-preview');
+        const svgMarkup = svgEl ? new XMLSerializer().serializeToString(svgEl) : '';
+        const iconDataUrl = svgMarkup ? `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup)}` : '';
+        const appleIconLink = document.getElementById('apple-touch-icon-link');
+        if (appleIconLink && iconDataUrl) appleIconLink.href = iconDataUrl;
+
         const manifest = {
           name: 'ကိုယ်ပိုင်ငွေကြေး — Bold Fintech',
           short_name: 'ကိုယ်ပိုင်ငွေကြေး',
@@ -1599,7 +1644,7 @@
           display: 'standalone',
           background_color: '#070d19',
           theme_color: '#070d19',
-          icons: []
+          icons: iconDataUrl ? [{ src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }] : []
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const link = document.createElement('link');
